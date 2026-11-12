@@ -35,7 +35,7 @@ function CustomerDashboard() {
       <div className="grid gap-5 lg:grid-cols-3">
         {/* wallet */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-navy p-6 text-navy-foreground shadow-elevated lg:col-span-2">
-          <div className="absolute -right-16 -top-16 size-56 rounded-full bg-orange/25 blur-2xl" />
+          <div className="absolute -right-16 -top-16 size-48 rounded-full bg-orange/30 blur-3xl" />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="flex items-center gap-2 text-sm opacity-75"><Wallet className="size-4" /> DZ Wallet</p>
