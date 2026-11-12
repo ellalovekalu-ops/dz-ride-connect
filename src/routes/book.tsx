@@ -94,7 +94,7 @@ function BookPage() {
       <SiteHeader />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-10">
         {/* map — top on mobile, right on desktop */}
-        <div className="lg:order-2">
+        <div className="min-w-0 lg:order-2">
           <div className="lg:sticky lg:top-24">
             <MapPreview
               from={from || undefined}
@@ -105,7 +105,7 @@ function BookPage() {
           </div>
         </div>
 
-        <div className="lg:order-1">
+        <div className="min-w-0 lg:order-1">
           {step === "plan" && (
             <div className="space-y-5 animate-rise">
               <div>
