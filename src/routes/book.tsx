@@ -300,7 +300,7 @@ function Confirmed({
           <div className="flex-1">
             <p className="font-display text-xl font-bold text-navy">{d.name}</p>
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Star className="size-4 fill-orange text-orange" /> {d.rating} · {d.trips["to"]LocaleString()} trips
+              <Star className="size-4 fill-orange text-orange" /> {d.rating} · {d.trips.toLocaleString()} trips
             </p>
           </div>
           <img src={VEHICLE_IMAGE[type]} alt="" width={1024} height={768} className="h-14 w-20 object-contain" />
