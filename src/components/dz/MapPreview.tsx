@@ -8,8 +8,8 @@ export function MapPreview({
   animate = true,
   className,
 }: {
-  from?: string;
-  to?: string;
+  from?: string | undefined;
+  to?: string | undefined;
   animate?: boolean;
   className?: string;
 }) {

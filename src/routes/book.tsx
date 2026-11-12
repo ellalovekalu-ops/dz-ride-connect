@@ -34,14 +34,14 @@ import {
 import { NIGERIA_STATES, placesFor, type NigeriaState } from "@/lib/nigeria";
 import { cn } from "@/lib/utils";
 
-type BookSearch = { state?: NigeriaState; from?: string; to?: string; type?: VehicleType };
+type BookSearch = { state?: NigeriaState | undefined; from?: string | undefined; to?: string | undefined; type?: VehicleType | undefined };
 
 export const Route = createFileRoute("/book")({
   validateSearch: (s: Record<string, unknown>): BookSearch => ({
-    state: NIGERIA_STATES.includes(s.state as NigeriaState) ? (s.state as NigeriaState) : undefined,
-    from: typeof s.from === "string" ? s.from : undefined,
-    to: typeof s.to === "string" ? s.to : undefined,
-    type: s.type === "car" || s.type === "keke" || s.type === "bike" ? s.type : undefined,
+    state: NIGERIA_STATES.includes(s["state"] as NigeriaState) ? (s["state"] as NigeriaState) : undefined,
+    from: typeof s["from"] === "string" ? s["from"] : undefined,
+    to: typeof s["to"] === "string" ? s["to"] : undefined,
+    type: s["type"] === "car" || s["type"] === "keke" || s["type"] === "bike" ? s["type"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -300,7 +300,7 @@ function Confirmed({
           <div className="flex-1">
             <p className="font-display text-xl font-bold text-navy">{d.name}</p>
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Star className="size-4 fill-orange text-orange" /> {d.rating} · {d.trips.toLocaleString()} trips
+              <Star className="size-4 fill-orange text-orange" /> {d.rating} · {d.trips["to"]LocaleString()} trips
             </p>
           </div>
           <img src={VEHICLE_IMAGE[type]} alt="" width={1024} height={768} className="h-14 w-20 object-contain" />
