@@ -216,10 +216,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      can_view_profile: {
-        Args: { _target: string; _viewer: string }
-        Returns: boolean
-      }
       cancel_booking: {
         Args: { _booking_id: string }
         Returns: {
@@ -266,10 +262,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      driver_has_vehicle_type: {
-        Args: { _type: string; _user_id: string }
-        Returns: boolean
-      }
       find_driver_by_phone: {
         Args: { _phone: string }
         Returns: {
@@ -277,19 +269,6 @@ export type Database = {
           id: string
         }[]
       }
-      has_profile_role: {
-        Args: { _role: string; _user_id: string }
-        Returns: boolean
-      }
-      is_assigned_driver: {
-        Args: { _user_id: string; _vehicle_id: string }
-        Returns: boolean
-      }
-      is_booking_customer_of_vehicle: {
-        Args: { _user_id: string; _vehicle_id: string }
-        Returns: boolean
-      }
-      normalize_phone: { Args: { _phone: string }; Returns: string }
       start_booking: {
         Args: { _booking_id: string }
         Returns: {
