@@ -19,34 +19,43 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
+          payment_method: string
           pickup_location: string
           status: string
           vehicle_id: string | null
+          vehicle_type: string
         }
         Insert: {
           created_at?: string
           customer_id: string
           destination: string
+          distance_km?: number | null
           driver_id?: string | null
           fare?: number | null
           id?: string
+          payment_method?: string
           pickup_location: string
           status?: string
           vehicle_id?: string | null
+          vehicle_type: string
         }
         Update: {
           created_at?: string
           customer_id?: string
           destination?: string
+          distance_km?: number | null
           driver_id?: string | null
           fare?: number | null
           id?: string
+          payment_method?: string
           pickup_location?: string
           status?: string
           vehicle_id?: string | null
+          vehicle_type?: string
         }
         Relationships: [
           {
@@ -184,7 +193,126 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_booking: {
+        Args: { _booking_id: string }
+        Returns: {
+          created_at: string
+          customer_id: string
+          destination: string
+          distance_km: number | null
+          driver_id: string | null
+          fare: number | null
+          id: string
+          payment_method: string
+          pickup_location: string
+          status: string
+          vehicle_id: string | null
+          vehicle_type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      can_view_profile: {
+        Args: { _target: string; _viewer: string }
+        Returns: boolean
+      }
+      cancel_booking: {
+        Args: { _booking_id: string }
+        Returns: {
+          created_at: string
+          customer_id: string
+          destination: string
+          distance_km: number | null
+          driver_id: string | null
+          fare: number | null
+          id: string
+          payment_method: string
+          pickup_location: string
+          status: string
+          vehicle_id: string | null
+          vehicle_type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      complete_booking: {
+        Args: { _booking_id: string }
+        Returns: {
+          created_at: string
+          customer_id: string
+          destination: string
+          distance_km: number | null
+          driver_id: string | null
+          fare: number | null
+          id: string
+          payment_method: string
+          pickup_location: string
+          status: string
+          vehicle_id: string | null
+          vehicle_type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      driver_has_vehicle_type: {
+        Args: { _type: string; _user_id: string }
+        Returns: boolean
+      }
+      find_driver_by_phone: {
+        Args: { _phone: string }
+        Returns: {
+          full_name: string
+          id: string
+        }[]
+      }
+      has_profile_role: {
+        Args: { _role: string; _user_id: string }
+        Returns: boolean
+      }
+      is_assigned_driver: {
+        Args: { _user_id: string; _vehicle_id: string }
+        Returns: boolean
+      }
+      is_booking_customer_of_vehicle: {
+        Args: { _user_id: string; _vehicle_id: string }
+        Returns: boolean
+      }
+      normalize_phone: { Args: { _phone: string }; Returns: string }
+      start_booking: {
+        Args: { _booking_id: string }
+        Returns: {
+          created_at: string
+          customer_id: string
+          destination: string
+          distance_km: number | null
+          driver_id: string | null
+          fare: number | null
+          id: string
+          payment_method: string
+          pickup_location: string
+          status: string
+          vehicle_id: string | null
+          vehicle_type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
