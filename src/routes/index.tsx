@@ -215,16 +215,16 @@ function Index() {
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[
-            { to: "/customer" as const, icon: UserRound, t: "Rider", d: "Book trips, track drivers, see your history and wallet.", tone: "bg-card border" },
-            { to: "/driver" as const, icon: Navigation, t: "Driver", d: "Go online, accept requests and watch your earnings grow.", tone: "bg-gradient-orange text-orange-foreground" },
-            { to: "/owner" as const, icon: Building2, t: "Vehicle owner", d: "Manage your fleet, assign drivers and track revenue.", tone: "bg-gradient-navy text-navy-foreground" },
-          ].map(({ to, icon: Icon, t, d, tone }) => (
-            <Link key={to} to={to} className={`group flex flex-col rounded-3xl p-7 shadow-soft transition-all hover:-translate-y-1 hover:shadow-elevated ${tone}`}>
+            { role: "customer" as const, icon: UserRound, t: "Rider", d: "Book trips, follow your ride status and see your history.", tone: "bg-card border" },
+            { role: "driver" as const, icon: Navigation, t: "Driver", d: "Accept requests for your vehicle and watch your earnings grow.", tone: "bg-gradient-orange text-orange-foreground" },
+            { role: "owner" as const, icon: Building2, t: "Vehicle owner", d: "Register vehicles, assign drivers and track revenue.", tone: "bg-gradient-navy text-navy-foreground" },
+          ].map(({ role, icon: Icon, t, d, tone }) => (
+            <Link key={role} to="/auth" search={{ mode: "signup", role }} className={`group flex flex-col rounded-3xl p-7 shadow-soft transition-all hover:-translate-y-1 hover:shadow-elevated ${tone}`}>
               <Icon className="size-8" />
-              <h3 className="mt-6 text-2xl font-bold">{t} dashboard</h3>
+              <h3 className="mt-6 text-2xl font-bold">Join as {t.toLowerCase()}</h3>
               <p className="mt-2 opacity-80">{d}</p>
               <span className="mt-6 inline-flex items-center gap-2 font-semibold">
-                Open dashboard <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                Create account <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           ))}
@@ -261,7 +261,7 @@ function Index() {
             <p className="mt-3 text-lg opacity-90">Your next ride is a few taps away.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild variant="navy" size="xl"><Link to="/book">Book a ride</Link></Button>
-              <Button asChild variant="glass" size="xl"><Link to="/driver">Become a driver</Link></Button>
+              <Button asChild variant="glass" size="xl"><Link to="/auth" search={{ mode: "signup", role: "driver" }}>Become a driver</Link></Button>
             </div>
           </div>
           <img src={VEHICLE_IMAGE.car} alt="" width={1024} height={768} loading="lazy" className="pointer-events-none absolute -bottom-6 -right-10 hidden w-[28rem] animate-float md:block" />
