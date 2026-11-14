@@ -3,18 +3,23 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
+import { useAuth, useProfile } from "@/hooks/use-auth";
+import { dashboardPath } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { to: "/book", label: "Book a ride" },
-  { to: "/customer", label: "Riders" },
-  { to: "/driver", label: "Drivers" },
-  { to: "/owner", label: "Vehicle owners" },
-] as const;
+const NAV = [{ to: "/book", label: "Book a ride" }] as const;
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = useState(false);
   const tone = overlay ? "light" : "dark";
+  const { user, ready } = useAuth();
+  const profile = useProfile();
+  const signedIn = ready && !!user;
+  const account = signedIn ? (
+    <Link to={dashboardPath(profile.data?.role)} onClick={() => setOpen(false)}>My dashboard</Link>
+  ) : (
+    <Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link>
+  );
   return (
     <header className={cn("z-40 w-full", overlay ? "absolute inset-x-0 top-0" : "sticky top-0 border-b bg-background/85 backdrop-blur")}>
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
@@ -34,7 +39,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             </Link>
           ))}
         </nav>
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-2 md:flex">
+          <Button asChild variant={overlay ? "glass" : "outline"} size="lg">{account}</Button>
           <Button asChild variant="hero" size="lg">
             <Link to="/book">Book now</Link>
           </Button>
@@ -54,6 +60,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               {n.label}
             </Link>
           ))}
+          <Button asChild variant="outline" size="lg" className="mt-2 w-full">{account}</Button>
           <Button asChild variant="hero" size="lg" className="mt-2 w-full">
             <Link to="/book" onClick={() => setOpen(false)}>Book now</Link>
           </Button>

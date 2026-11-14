@@ -120,29 +120,36 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          driver_license_number: string | null
           full_name: string | null
           id: string
           phone: string | null
           role: string
+          verification_status: string
         }
         Insert: {
           created_at?: string
+          driver_license_number?: string | null
           full_name?: string | null
           id: string
           phone?: string | null
           role?: string
+          verification_status?: string
         }
         Update: {
           created_at?: string
+          driver_license_number?: string | null
           full_name?: string | null
           id?: string
           phone?: string | null
           role?: string
+          verification_status?: string
         }
         Relationships: []
       }
       vehicles: {
         Row: {
+          color: string | null
           created_at: string
           description: string | null
           id: string
@@ -153,8 +160,11 @@ export type Database = {
           owner_id: string
           plate_number: string
           vehicle_type: string
+          verification_status: string
+          year: number | null
         }
         Insert: {
+          color?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -165,8 +175,11 @@ export type Database = {
           owner_id: string
           plate_number: string
           vehicle_type: string
+          verification_status?: string
+          year?: number | null
         }
         Update: {
+          color?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -177,6 +190,8 @@ export type Database = {
           owner_id?: string
           plate_number?: string
           vehicle_type?: string
+          verification_status?: string
+          year?: number | null
         }
         Relationships: [
           {
