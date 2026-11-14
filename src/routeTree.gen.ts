@@ -18,6 +18,7 @@ import { Route as DriverRouteImport } from './routes/driver'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedRideRideIdRouteImport } from './routes/_authenticated/ride.$rideId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +64,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRideRideIdRoute = AuthenticatedRideRideIdRouteImport.update({
+  id: '/ride/$rideId',
+  path: '/ride/$rideId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/owner'
     | '/reset-password'
     | '/dashboard'
+    | '/ride/$rideId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/owner'
     | '/reset-password'
     | '/dashboard'
+    | '/ride/$rideId'
   id:
     | '__root__'
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/owner'
     | '/reset-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/ride/$rideId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -206,15 +218,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ride/$rideId': {
+      id: '/_authenticated/ride/$rideId'
+      path: '/ride/$rideId'
+      fullPath: '/ride/$rideId'
+      preLoaderRoute: typeof AuthenticatedRideRideIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedRideRideIdRoute: typeof AuthenticatedRideRideIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedRideRideIdRoute: AuthenticatedRideRideIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
