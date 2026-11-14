@@ -13,11 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookRouteImport } from './routes/book'
-import { Route as DriverRouteImport } from './routes/driver'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCustomerRouteImport } from './routes/_authenticated/customer'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDriverRouteImport } from './routes/_authenticated/driver'
 import { Route as AuthenticatedRideRideIdRouteImport } from './routes/_authenticated/ride.$rideId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,11 +37,6 @@ const AuthRoute = AuthRouteImport.update({
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DriverRoute = DriverRouteImport.update({
-  id: '/driver',
-  path: '/driver',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -64,6 +59,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDriverRoute = AuthenticatedDriverRouteImport.update({
+  id: '/driver',
+  path: '/driver',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRideRideIdRoute = AuthenticatedRideRideIdRouteImport.update({
   id: '/ride/$rideId',
   path: '/ride/$rideId',
@@ -74,22 +74,22 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
-  '/driver': typeof DriverRoute
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/customer': typeof AuthenticatedCustomerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/driver': typeof AuthenticatedDriverRoute
   '/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
-  '/driver': typeof DriverRoute
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/customer': typeof AuthenticatedCustomerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/driver': typeof AuthenticatedDriverRoute
   '/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRoutesById {
@@ -98,11 +98,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
-  '/driver': typeof DriverRoute
   '/owner': typeof OwnerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/customer': typeof AuthenticatedCustomerRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/driver': typeof AuthenticatedDriverRoute
   '/_authenticated/ride/$rideId': typeof AuthenticatedRideRideIdRoute
 }
 export interface FileRouteTypes {
@@ -111,22 +111,22 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/book'
-    | '/driver'
     | '/owner'
     | '/reset-password'
     | '/customer'
     | '/dashboard'
+    | '/driver'
     | '/ride/$rideId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/book'
-    | '/driver'
     | '/owner'
     | '/reset-password'
     | '/customer'
     | '/dashboard'
+    | '/driver'
     | '/ride/$rideId'
   id:
     | '__root__'
@@ -134,11 +134,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/book'
-    | '/driver'
     | '/owner'
     | '/reset-password'
     | '/_authenticated/customer'
     | '/_authenticated/dashboard'
+    | '/_authenticated/driver'
     | '/_authenticated/ride/$rideId'
   fileRoutesById: FileRoutesById
 }
@@ -147,7 +147,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BookRoute: typeof BookRoute
-  DriverRoute: typeof DriverRoute
   OwnerRoute: typeof OwnerRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
@@ -182,13 +181,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/driver': {
-      id: '/driver'
-      path: '/driver'
-      fullPath: '/driver'
-      preLoaderRoute: typeof DriverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/owner': {
       id: '/owner'
       path: '/owner'
@@ -217,6 +209,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/driver': {
+      id: '/_authenticated/driver'
+      path: '/driver'
+      fullPath: '/driver'
+      preLoaderRoute: typeof AuthenticatedDriverRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ride/$rideId': {
       id: '/_authenticated/ride/$rideId'
       path: '/ride/$rideId'
@@ -230,12 +229,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerRoute: typeof AuthenticatedCustomerRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDriverRoute: typeof AuthenticatedDriverRoute
   AuthenticatedRideRideIdRoute: typeof AuthenticatedRideRideIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerRoute: AuthenticatedCustomerRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDriverRoute: AuthenticatedDriverRoute,
   AuthenticatedRideRideIdRoute: AuthenticatedRideRideIdRoute,
 }
 
@@ -247,7 +248,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BookRoute: BookRoute,
-  DriverRoute: DriverRoute,
   OwnerRoute: OwnerRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
