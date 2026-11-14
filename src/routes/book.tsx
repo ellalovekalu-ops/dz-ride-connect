@@ -1,19 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   ArrowLeftRight,
   Banknote,
-  Check,
   Clock,
   CreditCard,
   Landmark,
   Loader2,
-  MessageCircle,
-  Phone,
   Route as RouteIcon,
-  ShieldCheck,
-  Star,
   Users,
 } from "lucide-react";
 import { SiteHeader } from "@/components/dz/SiteHeader";
@@ -33,6 +29,9 @@ import {
 } from "@/lib/fare";
 import { NIGERIA_STATES, placesFor, type NigeriaState } from "@/lib/nigeria";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth, useProfile } from "@/hooks/use-auth";
+import { toDbVehicleType } from "@/lib/trips";
 
 type BookSearch = { state?: NigeriaState | undefined; from?: string | undefined; to?: string | undefined; type?: VehicleType | undefined };
 
@@ -63,12 +62,6 @@ const PAYMENTS: { id: Payment; label: string; icon: typeof Banknote }[] = [
   { id: "transfer", label: "Transfer", icon: Landmark },
 ];
 
-const DRIVERS: Record<VehicleType, { name: string; vehicle: string; plate: string; rating: number; trips: number }> = {
-  car: { name: "Emeka Nwosu", vehicle: "White Toyota Corolla", plate: "LSD 482 KJ", rating: 4.92, trips: 1284 },
-  keke: { name: "Chinedu Eze", vehicle: "Navy TVS King Keke", plate: "ENU 213 AB", rating: 4.88, trips: 2310 },
-  bike: { name: "Kunle Ade", vehicle: "Qlink Motorcycle", plate: "LSR 128 MN", rating: 4.85, trips: 1876 },
-};
-
 function BookPage() {
   const search = Route.useSearch();
   const [state, setState] = useState<NigeriaState>(search.state ?? "Lagos");
@@ -76,18 +69,48 @@ function BookPage() {
   const [to, setTo] = useState(search.to ?? "");
   const [type, setType] = useState<VehicleType>(search.type ?? "car");
   const [payment, setPayment] = useState<Payment>("cash");
-  const [step, setStep] = useState<"plan" | "searching" | "confirmed">("plan");
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { user, ready: authReady } = useAuth();
+  const profile = useProfile();
 
   const distance = useMemo(() => estimateDistanceKm(from, to), [from, to]);
   const ready = distance > 0;
   const places = placesFor(state);
   const fare = calculateFare(type, distance);
 
-  useEffect(() => {
-    if (step !== "searching") return;
-    const t = setTimeout(() => setStep("confirmed"), 2200);
-    return () => clearTimeout(t);
-  }, [step]);
+  const withState = (place: string) => (place.toLowerCase().includes(state.toLowerCase()) ? place.trim() : `${place.trim()}, ${state}`);
+
+  const book = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Please sign in first");
+      const { data, error } = await supabase
+        .from("bookings")
+        .insert({
+          customer_id: user.id,
+          pickup_location: withState(from),
+          destination: withState(to),
+          vehicle_type: toDbVehicleType(type),
+          payment_method: payment,
+          distance_km: distance,
+          fare,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return data.id;
+    },
+    onSuccess: (id) => {
+      void qc.invalidateQueries({ queryKey: ["bookings"] });
+      toast.success("Ride requested — finding you a driver");
+      void navigate({ to: "/ride/$rideId", params: { rideId: id } });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not book your ride"),
+  });
+
+  const role = profile.data?.role;
+  const signedIn = authReady && !!user;
+  const canBook = signedIn && role === "customer";
 
   return (
     <div className="min-h-screen bg-muted/50">
@@ -99,14 +122,14 @@ function BookPage() {
             <MapPreview
               from={from || undefined}
               to={to || undefined}
-              animate={step !== "plan"}
+              animate={book.isPending}
               className="h-56 shadow-soft sm:h-72 lg:h-[calc(100vh-8rem)]"
             />
           </div>
         </div>
 
         <div className="min-w-0 lg:order-1">
-          {step === "plan" && (
+          {(
             <div className="space-y-5 animate-rise">
               <div>
                 <h1 className="text-3xl font-bold text-navy sm:text-4xl">Book a ride</h1>
@@ -219,7 +242,7 @@ function BookPage() {
                 </div>
                 {payment !== "cash" && (
                   <p className="mt-3 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground">
-                    Online payment is simulated in this preview — no money will be taken.
+                    Online payment isn't connected yet — you'll pay your driver by {payment} at the end of the trip.
                   </p>
                 )}
               </section>
@@ -230,110 +253,24 @@ function BookPage() {
                     <p className="text-xs opacity-70">{ready ? `${VEHICLE_LABEL[type]} · ${estimateMinutes(type, distance)} min` : "Enter pickup and destination"}</p>
                     <p className="font-display text-2xl font-bold">{ready ? formatNaira(fare) : "—"}</p>
                   </div>
-                  <Button variant="hero" size="xl" disabled={!ready} onClick={() => setStep("searching")}>
-                    Book {VEHICLE_LABEL[type]}
-                  </Button>
+                  {signedIn && !canBook && role ? (
+                    <p className="max-w-[12rem] text-right text-xs text-navy-foreground/80">Only rider accounts can book rides.</p>
+                  ) : !signedIn ? (
+                    <Button asChild variant="hero" size="xl">
+                      <Link to="/auth" search={{ redirect: "/book" }}>Sign in to book</Link>
+                    </Button>
+                  ) : (
+                    <Button variant="hero" size="xl" disabled={!ready || book.isPending || profile.isLoading} onClick={() => book.mutate()}>
+                      {book.isPending && <Loader2 className="animate-spin" />}
+                      Book {VEHICLE_LABEL[type]}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {step === "searching" && (
-            <div className="grid min-h-[50vh] place-items-center rounded-3xl border bg-card p-8 text-center shadow-soft animate-rise">
-              <div>
-                <div className="relative mx-auto grid size-24 place-items-center">
-                  <span className="absolute inset-0 animate-pulse-ring rounded-full bg-orange/40" />
-                  <span className="relative grid size-20 place-items-center rounded-full bg-gradient-orange text-orange-foreground shadow-glow">
-                    <Loader2 className="size-8 animate-spin" />
-                  </span>
-                </div>
-                <h2 className="mt-6 text-2xl font-bold text-navy">Finding a {VEHICLE_LABEL[type].toLowerCase()} near you…</h2>
-                <p className="mt-2 text-muted-foreground">Matching you with the closest verified driver in {state}.</p>
-                <Button variant="ghost" className="mt-6" onClick={() => setStep("plan")}>Cancel</Button>
-              </div>
-            </div>
-          )}
-
-          {step === "confirmed" && (
-            <Confirmed
-              type={type}
-              from={from}
-              to={to}
-              fare={fare}
-              distance={distance}
-              payment={payment}
-              onCancel={() => { setStep("plan"); toast("Ride cancelled", { description: "No charge was made." }); }}
-            />
-          )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-function Confirmed({
-  type, from, to, fare, distance, payment, onCancel,
-}: {
-  type: VehicleType; from: string; to: string; fare: number; distance: number; payment: Payment; onCancel: () => void;
-}) {
-  const d = DRIVERS[type];
-  const [eta, setEta] = useState(4);
-  useEffect(() => {
-    const i = setInterval(() => setEta((e) => Math.max(1, e - 1)), 6000);
-    return () => clearInterval(i);
-  }, []);
-  return (
-    <div className="space-y-5 animate-rise">
-      <div className="flex items-center gap-3 rounded-3xl bg-success/10 p-4 text-success">
-        <span className="grid size-10 place-items-center rounded-full bg-success text-success-foreground"><Check className="size-5" /></span>
-        <div>
-          <p className="font-bold">Driver on the way</p>
-          <p className="text-sm opacity-80">Arriving in about {eta} min</p>
-        </div>
-      </div>
-
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
-        <div className="flex items-center gap-4">
-          <span className="grid size-14 place-items-center rounded-2xl bg-gradient-navy font-display text-lg font-bold text-navy-foreground">
-            {d.name.split(" ").map((p) => p[0]).join("")}
-          </span>
-          <div className="flex-1">
-            <p className="font-display text-xl font-bold text-navy">{d.name}</p>
-            <p className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Star className="size-4 fill-orange text-orange" /> {d.rating} · {d.trips.toLocaleString()} trips
-            </p>
-          </div>
-          <img src={VEHICLE_IMAGE[type]} alt="" width={1024} height={768} className="h-14 w-20 object-contain" />
-        </div>
-        <div className="mt-4 flex items-center justify-between rounded-2xl bg-secondary px-4 py-3">
-          <span className="text-sm text-muted-foreground">{d.vehicle}</span>
-          <span className="rounded-lg bg-navy px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-navy-foreground">{d.plate}</span>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <Button variant="soft" size="lg" onClick={() => toast("Calling driver…", { description: "Calls are simulated in this preview." })}><Phone /> Call</Button>
-          <Button variant="soft" size="lg" onClick={() => toast("Chat opened", { description: "Messaging is simulated in this preview." })}><MessageCircle /> Message</Button>
-        </div>
-      </section>
-
-      <section className="rounded-3xl border bg-card p-5 shadow-soft">
-        <h2 className="text-lg font-bold text-navy">Trip summary</h2>
-        <div className="mt-3 space-y-3 text-sm">
-          <div className="flex gap-3"><span className="mt-1 size-2.5 rounded-full bg-navy" /><span className="font-semibold text-navy">{from}</span></div>
-          <div className="flex gap-3"><span className="mt-1 size-2.5 rounded-sm bg-orange" /><span className="font-semibold text-navy">{to}</span></div>
-        </div>
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t pt-4 text-center">
-          <div><dt className="text-xs text-muted-foreground">Distance</dt><dd className="font-bold text-navy">{distance} km</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Payment</dt><dd className="font-bold capitalize text-navy">{payment}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Fare</dt><dd className="font-bold text-orange">{formatNaira(fare)}</dd></div>
-        </dl>
-        <p className="mt-4 flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground">
-          <ShieldCheck className="size-4 text-success" /> Share your trip with family from the rider dashboard.
-        </p>
-      </section>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" size="lg" onClick={onCancel}>Cancel ride</Button>
-        <Button asChild variant="navy" size="lg"><Link to="/customer">My dashboard</Link></Button>
       </div>
     </div>
   );
