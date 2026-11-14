@@ -49,7 +49,6 @@ function OwnerDashboard() {
     <DashboardShell
       title="Your fleet"
       subtitle={OWNER.name}
-      user={OWNER.name}
       actions={<AddVehicle onAdd={(v) => setFleet((f) => [v, ...f])} />}
     >
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
