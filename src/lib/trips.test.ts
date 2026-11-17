@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completedTotal, fromDbVehicleType, isValidPhone, last7Days, lastMonths, normalizePhone, toDbVehicleType } from "./trips";
+import { completedByVehicle, completedTotal, fromDbVehicleType, isValidPhone, last7Days, lastMonths, normalizePhone, toDbVehicleType } from "./trips";
 
 const now = new Date(2026, 10, 12, 11, 0); // Thu 12 Nov 2026
 
@@ -48,5 +48,19 @@ describe("Nigerian phone numbers", () => {
   it("rejects numbers that are too short", () => {
     expect(isValidPhone("0803123")).toBe(false);
     expect(isValidPhone("08031234567")).toBe(true);
+  });
+});
+
+describe("owner earnings per vehicle", () => {
+  it("counts only completed trips for each vehicle", () => {
+    const at = new Date(2026, 10, 12).toISOString();
+    const result = completedByVehicle([
+      { vehicle_id: "a", status: "completed", fare: 2000, created_at: at },
+      { vehicle_id: "a", status: "completed", fare: 1500, created_at: at },
+      { vehicle_id: "a", status: "cancelled", fare: 9000, created_at: at },
+      { vehicle_id: "b", status: "ongoing", fare: 800, created_at: at },
+      { vehicle_id: null, status: "completed", fare: 500, created_at: at },
+    ]);
+    expect(result).toEqual({ a: { total: 3500, trips: 2 } });
   });
 });

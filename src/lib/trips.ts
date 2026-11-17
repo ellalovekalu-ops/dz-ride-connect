@@ -95,3 +95,15 @@ export function normalizePhone(phone: string): string {
 export function isValidPhone(phone: string): boolean {
   return /^0\d{10}$/.test(normalizePhone(phone));
 }
+
+/** Completed fare total and trip count per vehicle — cancelled or unfinished trips never count. */
+export function completedByVehicle(trips: (TripLike & { vehicle_id: string | null })[]): Record<string, { total: number; trips: number }> {
+  const out: Record<string, { total: number; trips: number }> = {};
+  for (const t of trips) {
+    if (!isCompleted(t) || !t.vehicle_id) continue;
+    const row = (out[t.vehicle_id] ??= { total: 0, trips: 0 });
+    row.total += Number(t.fare ?? 0);
+    row.trips += 1;
+  }
+  return out;
+}

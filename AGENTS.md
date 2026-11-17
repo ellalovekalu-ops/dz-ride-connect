@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 - Fare maths lives only in `src/lib/fare.ts` (with tests in `fare.test.ts`); UI must call it, never recompute prices inline — keeps prices consistent across booking and dashboards.
-- Preview stage: dashboards read sample data from `src/lib/demo-data.ts`; replace with Lovable Cloud queries when real accounts are added.
+- Dashboards read only real Supabase data through the browser client under RLS (no sample data); owner/driver/rider pages live under `src/routes/_authenticated/` and wrap in `RoleGate` — keeps each account type on its own records.
+- Vehicle form rules and photo limits live in `src/lib/vehicles.ts`; per-trip earnings maths lives in `src/lib/trips.ts` — both tested, UI never recomputes them inline.
 - Shared dashboard chrome (desktop sidebar + mobile bottom nav) is `src/components/dz/DashboardShell.tsx`; every dashboard route wraps in it.
 - Brand colours are tokens in `src/styles.css` (`navy`, `orange`, gradients, shadows); never hardcode colours in components.
