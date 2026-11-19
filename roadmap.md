@@ -11,3 +11,22 @@
 - [x] Vehicle photographs (needs approval — photo storage)
 - [ ] End-to-end tests: register/login per role, vehicle registration, booking, driver accept + status changes, permissions
 - [x] Report config the user must do (email sign-in settings, redirect URLs)
+
+## Full build request (Nov 19)
+- [ ] Real live map (Google Maps): customer GPS, pickup pin, destination, real route, distance & time
+- [ ] Driver live location while online (stored securely, shown only to their assigned rider), stops when offline/trip ends
+- [ ] Rider live tracking of assigned driver (name, photo, vehicle, plate, ETA, distance left, status)
+- [ ] Driver navigation to pickup and destination (real routing; two-wheeler for motorcycles)
+- [ ] Fares from real road distance; admin pricing per vehicle type (base, per km, minimum, waiting, extra charges, service fee, surge)
+- [ ] Extra booking statuses (driver arrived, payment pending/successful/failed) + trip start OTP
+- [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — needs Paystack secret key
+- [ ] Commission split, configurable (proposed 30% DZ / 70% driver) — one settlement design
+- [ ] Driver wallet, MY BANK ACCOUNT (Paystack account verification), WITHDRAW MONEY via Paystack transfers
+- [ ] Admin wallet, admin bank account, admin withdrawals, audit log
+- [ ] In-app notifications for riders, drivers, admin
+- [ ] Rider: receipts, rate drivers, complaints, support, SOS/emergency contacts, share trip
+- [ ] Driver: photo, ID documents upload
+- [ ] Owner: vehicle documents upload, contact admin
+- [ ] Admin dashboard: users, verify drivers/vehicles/documents, suspend, bookings, payments, refunds, pricing, commission, complaints, safety, announcements, promo codes, analytics
+- [ ] Nearby driver matching by real GPS distance
+- [ ] End-to-end tests of all the above
