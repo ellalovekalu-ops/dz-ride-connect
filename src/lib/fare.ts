@@ -29,26 +29,6 @@ export function calculateFare(type: VehicleType, distanceKm: number): number {
   return Math.round(withMin / 50) * 50;
 }
 
-export function estimateMinutes(type: VehicleType, distanceKm: number): number {
-  return Math.max(3, Math.round((distanceKm / FARE_RULES[type].avgSpeedKmh) * 60));
-}
-
-/** Preview-only: a stable pseudo distance (2–28 km) from the two place names. */
-export function estimateDistanceKm(pickup: string, dropoff: string): number {
-  const a = pickup.trim().toLowerCase();
-  const b = dropoff.trim().toLowerCase();
-  if (!a || !b) return 0;
-  if (a === b) return 1;
-  const key = [a, b].sort().join("|");
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) {
-    h ^= key.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const unit = (h >>> 0) / 4294967295;
-  return Math.round((2 + unit * 26) * 10) / 10;
-}
-
 export function formatNaira(amount: number): string {
   return "₦" + Math.round(amount).toLocaleString("en-NG");
 }

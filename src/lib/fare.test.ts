@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFare, estimateDistanceKm } from "./fare";
+import { calculateFare } from "./fare";
 
 describe("distance-based fares", () => {
   it("car fare is base plus per-km rate", () => {
@@ -20,7 +20,4 @@ describe("distance-based fares", () => {
     expect(calculateFare("keke", 8)).toBeLessThan(calculateFare("car", 8));
   });
 
-  it("same trip gives the same distance either way", () => {
-    expect(estimateDistanceKm("Ikeja", "Lekki")).toBe(estimateDistanceKm("Lekki", "Ikeja"));
-  });
 });
