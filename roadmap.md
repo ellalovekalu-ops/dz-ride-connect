@@ -21,7 +21,7 @@
 - [ ] Extra booking statuses (driver arrived, payment pending/successful/failed) + trip start OTP
 - [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — needs Paystack secret key
 - [ ] Commission split, configurable (proposed 30% DZ / 70% driver) — one settlement design
-- [ ] Driver wallet, MY BANK ACCOUNT (Paystack account verification), WITHDRAW MONEY via Paystack transfers
+- [ ] Driver earnings + MY BANK ACCOUNT (Paystack subaccount, account verification); split settles to bank — no wallet withdrawals (user choice)
 - [ ] Admin wallet, admin bank account, admin withdrawals, audit log
 - [ ] In-app notifications for riders, drivers, admin
 - [ ] Rider: receipts, rate drivers, complaints, support, SOS/emergency contacts, share trip
