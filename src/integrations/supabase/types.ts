@@ -19,11 +19,15 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          destination_lat: number | null
+          destination_lng: number | null
           distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
           payment_method: string
+          pickup_lat: number | null
+          pickup_lng: number | null
           pickup_location: string
           status: string
           vehicle_id: string | null
@@ -34,11 +38,15 @@ export type Database = {
           created_at?: string
           customer_id: string
           destination: string
+          destination_lat?: number | null
+          destination_lng?: number | null
           distance_km?: number | null
           driver_id?: string | null
           fare?: number | null
           id?: string
           payment_method?: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
           pickup_location: string
           status?: string
           vehicle_id?: string | null
@@ -48,11 +56,15 @@ export type Database = {
           created_at?: string
           customer_id?: string
           destination?: string
+          destination_lat?: number | null
+          destination_lng?: number | null
           distance_km?: number | null
           driver_id?: string | null
           fare?: number | null
           id?: string
           payment_method?: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
           pickup_location?: string
           status?: string
           vehicle_id?: string | null
@@ -115,6 +127,45 @@ export type Database = {
             columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      driver_locations: {
+        Row: {
+          accuracy_m: number
+          created_at: string
+          driver_id: string
+          is_online: boolean
+          latitude: number
+          longitude: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m: number
+          created_at?: string
+          driver_id: string
+          is_online?: boolean
+          latitude: number
+          longitude: number
+          updated_at?: string
+        }
+        Update: {
+          accuracy_m?: number
+          created_at?: string
+          driver_id?: string
+          is_online?: boolean
+          latitude?: number
+          longitude?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_locations_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -218,11 +269,15 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          destination_lat: number | null
+          destination_lng: number | null
           distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
           payment_method: string
+          pickup_lat: number | null
+          pickup_lng: number | null
           pickup_location: string
           status: string
           vehicle_id: string | null
@@ -241,11 +296,15 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          destination_lat: number | null
+          destination_lng: number | null
           distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
           payment_method: string
+          pickup_lat: number | null
+          pickup_lng: number | null
           pickup_location: string
           status: string
           vehicle_id: string | null
@@ -264,11 +323,15 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          destination_lat: number | null
+          destination_lng: number | null
           distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
           payment_method: string
+          pickup_lat: number | null
+          pickup_lng: number | null
           pickup_location: string
           status: string
           vehicle_id: string | null
@@ -294,11 +357,15 @@ export type Database = {
           created_at: string
           customer_id: string
           destination: string
+          destination_lat: number | null
+          destination_lng: number | null
           distance_km: number | null
           driver_id: string | null
           fare: number | null
           id: string
           payment_method: string
+          pickup_lat: number | null
+          pickup_lng: number | null
           pickup_location: string
           status: string
           vehicle_id: string | null
