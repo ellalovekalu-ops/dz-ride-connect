@@ -13,7 +13,7 @@
 - [x] Report config the user must do (email sign-in settings, redirect URLs)
 
 ## Full build request (Nov 19)
-- [ ] Real live map (Google Maps): customer GPS, pickup pin, destination, real route, distance & time
+- [ ] Real live map (Google Maps; coordinates and private GPS storage approved): customer GPS, pickup pin, destination, real route, distance & time
 - [ ] Driver live location while online (stored securely, shown only to their assigned rider), stops when offline/trip ends
 - [ ] Rider live tracking of assigned driver (name, photo, vehicle, plate, ETA, distance left, status)
 - [ ] Driver navigation to pickup and destination (real routing; two-wheeler for motorcycles)
@@ -30,3 +30,5 @@
 - [ ] Admin dashboard: users, verify drivers/vehicles/documents, suspend, bookings, payments, refunds, pricing, commission, complaints, safety, announcements, promo codes, analytics
 - [ ] Nearby driver matching by real GPS distance
 - [ ] End-to-end tests of all the above
+
+- [ ] Grant first administrator access after signup (email supplied; role-table changes still need approval).

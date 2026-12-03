@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -6,21 +6,21 @@ const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 // Nigeria bounding box — keeps suggestions and pins inside the country.
 const NG_RECT = { low: { latitude: 4.2, longitude: 2.6 }, high: { latitude: 13.9, longitude: 14.7 } };
 
-async function gmaps(path: string, init: { method?: string; body?: unknown; fieldMask?: string } = {}) {
+const gmaps = createServerOnlyFn(async (path: string, init: { method?: string; body?: unknown; fieldMask?: string } = {}) => {
   const lak = process.env["LOVABLE_API_KEY"];
   const gmk = process.env["GOOGLE_MAPS_API_KEY"];
   if (!lak || !gmk) throw new Error("Maps is not configured");
   const headers: Record<string, string> = { Authorization: `Bearer ${lak}`, "X-Connection-Api-Key": gmk };
   if (init.body) headers["Content-Type"] = "application/json";
   if (init.fieldMask) headers["X-Goog-FieldMask"] = init.fieldMask;
-  const res = await fetch(`${GATEWAY}${path}`, { method: init.method ?? "GET", headers, body: init.body ? JSON.stringify(init.body) : undefined });
+  const res = await fetch(`${GATEWAY}${path}`, { method: init.method ?? "GET", headers, ...(init.body ? { body: JSON.stringify(init.body) } : {}) });
   if (!res.ok) {
     const text = await res.text();
     console.error(`Maps request failed [${res.status}] ${path}: ${text}`);
     throw new Error(res.status === 403 ? "Maps request was refused — check the Google Maps connection" : "Maps service is unavailable, please try again");
   }
   return res.json();
-}
+});
 
 const latLng = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 
