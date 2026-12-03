@@ -29,6 +29,7 @@ export type Database = {
           vehicle_id: string | null
           vehicle_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -88,6 +89,7 @@ export type Database = {
           id: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -127,6 +129,7 @@ export type Database = {
           role: string
           verification_status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_license_number?: string | null
@@ -163,6 +166,7 @@ export type Database = {
           verification_status: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
