@@ -43,5 +43,7 @@
 
 ## Current payment request
 - [ ] Enable real Paystack card/transfer checkout; currently intentionally disabled because checkout is unimplemented.
-- [ ] Link Paystack connection, inspect test/live mode, and obtain approval for payment-record schema before writing checkout.
+- [x] Link Paystack connection and inspect mode: live (public key not required for server-initialised redirect checkout).
+- [ ] Payment-record and driver payout-code storage approval requested; no schema changes until approved.
+- [ ] Actual fare rates requested; no live charging at provisional prices.
 - [ ] Automatic splits require existing Paystack driver subaccounts; the Paystack connector cannot create subaccounts or splits.
