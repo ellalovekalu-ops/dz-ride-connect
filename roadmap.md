@@ -40,3 +40,8 @@
 - [ ] Full remaining schema (admin roles, financial records, documents, notifications, support) needs a scoped proposal and approval before implementation.
 - [ ] Production fare rates need business confirmation; current fare estimates are explicitly provisional.
 - [ ] Nine pre-existing database security warnings require a separate review; no new security warnings were introduced by GPS storage.
+
+## Current payment request
+- [ ] Enable real Paystack card/transfer checkout; currently intentionally disabled because checkout is unimplemented.
+- [ ] Link Paystack connection, inspect test/live mode, and obtain approval for payment-record schema before writing checkout.
+- [ ] Automatic splits require existing Paystack driver subaccounts; the Paystack connector cannot create subaccounts or splits.
