@@ -19,7 +19,7 @@
 - [ ] Driver navigation to pickup/destination implemented using real Google driving navigation; motorcycle-specific routing remains unverified/unimplemented
 - [ ] Fares from real road distance; admin pricing per vehicle type (base, per km, minimum, waiting, extra charges, service fee, surge)
 - [ ] Extra booking statuses (driver arrived, payment pending/successful/failed) + trip start OTP
-- [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — secret saved; payment-storage schema approval and implementation still required
+- [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — approved private payment storage added; checkout and verification remain unimplemented
 - [ ] Commission split, configurable (proposed 30% DZ / 70% driver) — one settlement design
 - [ ] Driver earnings + MY BANK ACCOUNT (Paystack subaccount, account verification); split settles to bank — no wallet withdrawals (user choice)
 - [ ] Admin wallet, admin bank account, admin withdrawals, audit log
@@ -44,6 +44,6 @@
 ## Current payment request
 - [ ] Enable real Paystack card/transfer checkout; currently intentionally disabled because checkout is unimplemented.
 - [x] Link Paystack connection and inspect mode: live (public key not required for server-initialised redirect checkout).
-- [ ] Payment-record and driver payout-code storage approval requested; no schema changes until approved.
+- [x] Payment-record and driver payout-code storage approved and added; customer/driver reads are private and payment/account writes are trusted-server-only.
 - [ ] Actual fare rates requested; no live charging at provisional prices.
 - [ ] Automatic splits require existing Paystack driver subaccounts; the Paystack connector cannot create subaccounts or splits.

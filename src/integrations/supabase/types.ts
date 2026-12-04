@@ -170,6 +170,93 @@ export type Database = {
           },
         ]
       }
+      driver_payout_accounts: {
+        Row: {
+          created_at: string
+          driver_id: string
+          paystack_subaccount_code: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_id: string
+          paystack_subaccount_code: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          paystack_subaccount_code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_payout_accounts_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_kobo: number
+          booking_id: string
+          created_at: string
+          currency: string
+          id: string
+          mode: string
+          paystack_access_code: string | null
+          paystack_authorization_url: string | null
+          paystack_reference: string
+          paystack_transaction_id: number | null
+          status: string
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          booking_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          mode: string
+          paystack_access_code?: string | null
+          paystack_authorization_url?: string | null
+          paystack_reference: string
+          paystack_transaction_id?: number | null
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          amount_kobo?: number
+          booking_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          mode?: string
+          paystack_access_code?: string | null
+          paystack_authorization_url?: string | null
+          paystack_reference?: string
+          paystack_transaction_id?: number | null
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
