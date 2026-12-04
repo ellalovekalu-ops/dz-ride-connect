@@ -8,13 +8,16 @@ export function decodePolyline(encoded: string): LatLng[] {
     for (const axis of [0, 1]) {
       let result = 0, shift = 0, b: number;
       do {
+        if (index >= encoded.length || shift > 30) return [];
         b = encoded.charCodeAt(index++) - 63;
+        if (b < 0 || b > 63) return [];
         result |= (b & 0x1f) << shift;
         shift += 5;
-      } while (b >= 0x20 && index <= encoded.length);
+      } while (b >= 0x20);
       const delta = result & 1 ? ~(result >> 1) : result >> 1;
       if (axis === 0) lat += delta; else lng += delta;
     }
+    if (Math.abs(lat / 1e5) > 90 || Math.abs(lng / 1e5) > 180) return [];
     points.push({ lat: lat / 1e5, lng: lng / 1e5 });
   }
   return points;

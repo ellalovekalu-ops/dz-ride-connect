@@ -1,0 +1,3 @@
+DROP POLICY "Drivers read own GPS" ON public.driver_locations;
+DROP POLICY "Assigned riders read fresh online GPS" ON public.driver_locations;
+CREATE POLICY "Drivers and assigned riders read GPS" ON public.driver_locations FOR SELECT TO authenticated USING (driver_id = (SELECT auth.uid()) OR (is_online AND updated_at > now() - interval '45 seconds' AND EXISTS (SELECT 1 FROM public.bookings b WHERE b.driver_id = driver_locations.driver_id AND b.customer_id = (SELECT auth.uid()) AND b.status IN ('accepted','ongoing'))));

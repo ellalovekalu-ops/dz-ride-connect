@@ -14,6 +14,10 @@ describe("route helpers", () => {
     expect(parseDurationSeconds("12.5s")).toBe(12.5);
     expect(parseDurationSeconds("abc")).toBeNull();
   });
+  it("rejects truncated route geometry", () => {
+    expect(decodePolyline("_p~iF~ps|U_ulL")).toEqual([]);
+    expect(decodePolyline("~~~~~~~")).toEqual([]);
+  });
   it("measures straight-line distance", () => {
     expect(Math.round(haversineKm({ lat: 6.6018, lng: 3.3515 }, { lat: 6.4698, lng: 3.5852 }))).toBe(30);
   });

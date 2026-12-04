@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Loader2, Phone, XCircle } from "lucide-react";
 import { SiteHeader } from "@/components/dz/SiteHeader";
-import { MapPreview } from "@/components/dz/MapPreview";
+import { TripMap } from "@/components/dz/TripMap";
+import { useAuth } from "@/hooks/use-auth";
+import { canViewDriverLocation, isFreshLocation } from "@/lib/geo/tracking";
 import { VehiclePhoto } from "@/components/dz/VehiclePhoto";
 import { ErrorNote, PageLoader } from "@/components/dz/RoleGate";
 import { Button } from "@/components/ui/button";
@@ -88,9 +90,23 @@ function RideView({ ride, onCancel, cancelling }: { ride: Ride; onCancel: () => 
   const status = ride.status as BookingStatus;
   const type = fromDbVehicleType(ride.vehicle_type);
   const canCancel = status === "pending" || status === "accepted";
+  const { user } = useAuth();
+  const mayTrack = !!user && canViewDriverLocation(user.id, ride);
+  const location = useQuery({
+    queryKey: ["driver-gps", ride.id, ride.driver_id], enabled: mayTrack,
+    refetchInterval: mayTrack ? 10000 : false,
+    queryFn: async () => {
+      if (!ride.driver_id) return null;
+      const { data, error } = await supabase.from("driver_locations").select("latitude, longitude, is_online, updated_at, accuracy_m").eq("driver_id", ride.driver_id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const live = mayTrack && location.data && isFreshLocation(location.data) ? location.data : null;
   return (
     <div className="space-y-5 animate-rise">
-      <MapPreview from={ride.pickup_location} to={ride.destination} animate={status === "pending" || status === "ongoing"} className="h-48 shadow-soft sm:h-64" />
+      <TripMap trip={ride} driver={live ? { lat: live.latitude, lng: live.longitude } : null} className="h-64 shadow-soft sm:h-80" />
+      {mayTrack && <p className="text-sm text-muted-foreground">{live ? `Driver GPS live · accuracy ${Math.round(live.accuracy_m)} m` : location.error ? "Driver location couldn't be loaded." : "Waiting for your driver's live GPS. No location is shown until a fresh signal arrives."}</p>}
 
       {status === "pending" && (
         <div className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft">

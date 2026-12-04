@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   ArrowLeftRight,
@@ -8,26 +8,28 @@ import {
   Clock,
   CreditCard,
   Landmark,
+  LocateFixed,
   Loader2,
   Route as RouteIcon,
   Users,
 } from "lucide-react";
 import { SiteHeader } from "@/components/dz/SiteHeader";
-import { MapPreview } from "@/components/dz/MapPreview";
+import { LiveMap, type MapPlace } from "@/components/dz/LiveMap";
+import { PlaceInput } from "@/components/dz/PlaceInput";
+import { useServerFn } from "@tanstack/react-start";
+import { addressAt, roadRoute } from "@/lib/geo/maps.functions";
+import type { LatLng } from "@/lib/geo/polyline";
 import { VEHICLE_IMAGE } from "@/components/dz/vehicle-images";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   FARE_RULES,
   VEHICLE_LABEL,
   calculateFare,
-  estimateDistanceKm,
-  estimateMinutes,
   formatNaira,
   type VehicleType,
 } from "@/lib/fare";
-import { NIGERIA_STATES, placesFor, type NigeriaState } from "@/lib/nigeria";
+import { NIGERIA_STATES, type NigeriaState } from "@/lib/nigeria";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useProfile } from "@/hooks/use-auth";
@@ -74,22 +76,61 @@ function BookPage() {
   const { user, ready: authReady } = useAuth();
   const profile = useProfile();
 
-  const distance = useMemo(() => estimateDistanceKm(from, to), [from, to]);
-  const ready = distance > 0;
-  const places = placesFor(state);
+  const [pickup, setPickup] = useState<MapPlace | null>(null);
+  const [destination, setDestination] = useState<MapPlace | null>(null);
+  const [gps, setGps] = useState<LatLng | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const routeFn = useServerFn(roadRoute);
+  const reverse = useServerFn(addressAt);
+  const route = useQuery({
+    queryKey: ["road-route", pickup?.lat, pickup?.lng, destination?.lat, destination?.lng],
+    enabled: !!user && !!pickup && !!destination,
+    staleTime: 60000, retry: false, refetchOnWindowFocus: false,
+    queryFn: async () => {
+      if (!pickup || !destination) throw new Error("Choose pickup and destination");
+      return routeFn({ data: { from: pickup, to: destination, mode: "DRIVE" } });
+    },
+  });
+  const road = route.data?.found ? route.data : null;
+  const distance = road ? road.distanceMeters / 1000 : 0;
+  const minutes = road ? Math.ceil(road.durationSeconds / 60) : 0;
+  const ready = !!road && distance > 0 && !route.isFetching;
   const fare = calculateFare(type, distance);
-
-  const withState = (place: string) => (place.toLowerCase().includes(state.toLowerCase()) ? place.trim() : `${place.trim()}, ${state}`);
+  const movePickup = useCallback((p: LatLng) => {
+    const label = `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
+    setPickup({ ...p, label }); setFrom(label);
+    void reverse({ data: p }).then((a) => {
+      setPickup((old) => {
+        if (old?.lat !== p.lat || old.lng !== p.lng) return old;
+        setFrom(a.label); return { ...p, label: a.label };
+      });
+    }).catch(() => {});
+  }, [reverse]);
+  const locate = () => {
+    if (!navigator.geolocation) { setLocationError("Location isn't supported on this device."); return; }
+    setLocating(true); setLocationError(null);
+    navigator.geolocation.getCurrentPosition((position) => {
+      const p = { lat: position.coords.latitude, lng: position.coords.longitude };
+      setGps(p); movePickup(p); setLocating(false);
+    }, (e) => {
+      setLocating(false);
+      setLocationError(e.code === 1 ? "Location permission was denied. You can still choose a pickup address." : "Couldn't get your location. Please choose a pickup address.");
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  };
 
   const book = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Please sign in first");
+      if (!ready || !pickup || !destination) throw new Error("Choose locations and wait for a road route first");
       const { data, error } = await supabase
         .from("bookings")
         .insert({
           customer_id: user.id,
-          pickup_location: withState(from),
-          destination: withState(to),
+          pickup_location: pickup.label,
+          destination: destination.label,
+          pickup_lat: pickup.lat, pickup_lng: pickup.lng,
+          destination_lat: destination.lat, destination_lng: destination.lng,
           vehicle_type: toDbVehicleType(type),
           payment_method: payment,
           distance_km: distance,
@@ -119,10 +160,9 @@ function BookPage() {
         {/* map — top on mobile, right on desktop */}
         <div className="min-w-0 lg:order-2">
           <div className="lg:sticky lg:top-24">
-            <MapPreview
-              from={from || undefined}
-              to={to || undefined}
-              animate={book.isPending}
+            <LiveMap
+              pickup={pickup} destination={destination} current={gps}
+              polyline={road?.polyline} onPickupChange={canBook ? movePickup : undefined}
               className="h-56 shadow-soft sm:h-72 lg:h-[calc(100vh-8rem)]"
             />
           </div>
@@ -133,7 +173,7 @@ function BookPage() {
             <div className="space-y-5 animate-rise">
               <div>
                 <h1 className="text-3xl font-bold text-navy sm:text-4xl">Book a ride</h1>
-                <p className="mt-1 text-muted-foreground">Prices are worked out by distance — no haggling.</p>
+                <p className="mt-1 text-muted-foreground">Your pickup, destination and road route.</p>
               </div>
 
               <section className="rounded-3xl border bg-card p-5 shadow-soft">
@@ -145,38 +185,19 @@ function BookPage() {
                   </SelectContent>
                 </Select>
 
-                <div className="relative mt-4 space-y-3">
-                  <div className="absolute bottom-6 left-[1.05rem] top-6 w-px border-l-2 border-dashed border-border" />
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 size-3 -translate-y-1/2 rounded-full border-[3px] border-navy bg-card" />
-                    <Input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Pickup location" aria-label="Pickup location" className="h-12 rounded-xl pl-10" />
+                <div className="mt-4 space-y-3">
+                  <PlaceInput label="Pickup location" value={pickup} text={from} onText={setFrom} onSelect={setPickup} near={gps} disabled={!signedIn} />
+                  <PlaceInput label="Destination" value={destination} text={to} onText={setTo} onSelect={setDestination} near={pickup ?? gps} disabled={!signedIn} />
+                  <div className="flex items-center justify-between gap-2">
+                    <Button variant="soft" disabled={!signedIn || locating} onClick={locate}>{locating ? <Loader2 className="animate-spin" /> : <LocateFixed />} Use my location</Button>
+                    <Button variant="outline" size="icon" aria-label="Swap pickup and destination" onClick={() => { setFrom(to); setTo(from); setPickup(destination); setDestination(pickup); }}><ArrowLeftRight /></Button>
                   </div>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 size-3 -translate-y-1/2 rounded-sm bg-orange" />
-                    <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Where to?" aria-label="Destination" className="h-12 rounded-xl pl-10 pr-12" />
-                    <button
-                      type="button"
-                      onClick={() => { setFrom(to); setTo(from); }}
-                      className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg bg-secondary text-navy"
-                      aria-label="Swap pickup and destination"
-                    >
-                      <ArrowLeftRight className="size-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">Popular in {state}</p>
-                <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-                  {places.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => (!from ? setFrom(p) : setTo(p))}
-                      className="shrink-0 rounded-full border bg-background px-3 py-1.5 text-sm font-medium text-navy transition-colors hover:border-orange hover:text-orange"
-                    >
-                      {p}
-                    </button>
-                  ))}
+                  {locationError && <p role="alert" className="text-xs text-destructive">{locationError}</p>}
+                  {!signedIn && <p className="text-xs text-muted-foreground">Sign in to choose locations and calculate your route.</p>}
+                  {route.isFetching && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Finding a road route…</p>}
+                  {route.error && <p role="alert" className="text-sm text-destructive">{route.error.message}</p>}
+                  {route.data && !route.data.found && <p className="text-sm text-destructive">No road route found between these locations.</p>}
+                  {road && <p className="text-sm text-muted-foreground">{distance.toFixed(1)} km · {minutes} min · road route</p>}
                 </div>
               </section>
 
@@ -185,7 +206,7 @@ function BookPage() {
                   <h2 className="text-lg font-bold text-navy">Choose your ride</h2>
                   {ready && (
                     <span className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-navy">
-                      <RouteIcon className="size-3.5" /> {distance} km
+                      <RouteIcon className="size-3.5" /> {distance.toFixed(1)} km
                     </span>
                   )}
                 </div>
@@ -193,14 +214,14 @@ function BookPage() {
                   {(["car", "keke", "bike"] as VehicleType[]).map((t) => {
                     const active = t === type;
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={t}
                         type="button"
                         role="radio"
                         aria-checked={active}
                         onClick={() => setType(t)}
                         className={cn(
-                          "flex w-full items-center gap-4 rounded-2xl border-2 p-3 text-left transition-all",
+                          "h-auto flex w-full items-center gap-4 whitespace-normal rounded-2xl border-2 p-3 text-left transition-all",
                           active ? "border-orange bg-orange-soft/60" : "border-transparent bg-secondary/60 hover:bg-secondary",
                         )}
                       >
@@ -209,40 +230,41 @@ function BookPage() {
                           <p className="font-bold text-navy">{VEHICLE_LABEL[t]}</p>
                           <p className="flex items-center gap-2 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1"><Users className="size-3" />{FARE_RULES[t].seats}</span>
-                            {ready && <span className="flex items-center gap-1"><Clock className="size-3" />{estimateMinutes(t, distance)} min trip</span>}
+                            {ready && <span className="flex items-center gap-1"><Clock className="size-3" />{minutes} min trip</span>}
                           </p>
                         </div>
                         <p className="font-display text-lg font-bold text-navy">
-                          {ready ? formatNaira(calculateFare(t, distance)) : `from ${formatNaira(FARE_RULES[t].minimum)}`}
+                          {ready ? formatNaira(calculateFare(t, distance)) : "—"}
                         </p>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               </section>
 
+              <p className="text-xs text-muted-foreground">Fare estimates currently use provisional rates; DZ must confirm rates before live service. Motorcycle-specific routes are not enabled.</p>
               <section className="rounded-3xl border bg-card p-5 shadow-soft">
                 <h2 className="text-lg font-bold text-navy">Payment</h2>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {PAYMENTS.map(({ id, label, icon: Icon }) => (
-                    <button
+                    <Button variant="ghost"
                       key={id}
                       type="button"
                       onClick={() => setPayment(id)}
                       aria-pressed={payment === id}
                       className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-2xl border-2 py-3 text-sm font-semibold transition-all",
+                        "h-auto flex flex-col items-center gap-1.5 rounded-2xl border-2 py-3 text-sm font-semibold transition-all",
                         payment === id ? "border-orange bg-orange-soft/60 text-navy" : "border-transparent bg-secondary/60 text-muted-foreground",
                       )}
                     >
                       <Icon className={cn("size-5", payment === id && "text-orange")} />
                       {label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
                 {payment !== "cash" && (
                   <p className="mt-3 rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground">
-                    Online payment isn't connected yet — you'll pay your driver by {payment} at the end of the trip.
+                    Online checkout is not available yet. No online payment has been collected.
                   </p>
                 )}
               </section>
@@ -250,7 +272,7 @@ function BookPage() {
               <div className="sticky bottom-3 z-10 rounded-3xl bg-gradient-navy p-4 shadow-elevated sm:p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div className="text-navy-foreground">
-                    <p className="text-xs opacity-70">{ready ? `${VEHICLE_LABEL[type]} · ${estimateMinutes(type, distance)} min` : "Enter pickup and destination"}</p>
+                    <p className="text-xs opacity-70">{ready ? `${VEHICLE_LABEL[type]} · ${minutes} min` : "Enter pickup and destination"}</p>
                     <p className="font-display text-2xl font-bold">{ready ? formatNaira(fare) : "—"}</p>
                   </div>
                   {signedIn && !canBook && role ? (
@@ -260,7 +282,7 @@ function BookPage() {
                       <Link to="/auth" search={{ redirect: "/book" }}>Sign in to book</Link>
                     </Button>
                   ) : (
-                    <Button variant="hero" size="xl" disabled={!ready || book.isPending || profile.isLoading} onClick={() => book.mutate()}>
+                    <Button variant="hero" size="xl" disabled={!ready || payment !== "cash" || book.isPending || profile.isLoading} onClick={() => book.mutate()}>
                       {book.isPending && <Loader2 className="animate-spin" />}
                       Book {VEHICLE_LABEL[type]}
                     </Button>

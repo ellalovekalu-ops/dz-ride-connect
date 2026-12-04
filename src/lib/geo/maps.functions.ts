@@ -1,6 +1,7 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { decodePolyline, parseDurationSeconds } from "./polyline";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 // Nigeria bounding box — keeps suggestions and pins inside the country.
@@ -17,7 +18,17 @@ const gmaps = createServerOnlyFn(async (path: string, init: { method?: string; b
   if (!res.ok) {
     const text = await res.text();
     console.error(`Maps request failed [${res.status}] ${path}: ${text}`);
-    throw new Error(res.status === 403 ? "Maps request was refused — check the Google Maps connection" : "Maps service is unavailable, please try again");
+    if (res.status === 403) {
+      let reason: string | undefined;
+      try {
+        const body = JSON.parse(text) as { error?: { details?: { reason?: string }[] } };
+        reason = body.error?.details?.find((d) => d.reason)?.reason;
+      } catch { /* The gateway may return plain text. */ }
+      if (reason === "API_KEY_HTTP_REFERRER_BLOCKED") throw new Error("Google Maps server key is referrer-restricted. In Google Cloud Console, set the server key's application restrictions to None or IP addresses.");
+      if (reason === "API_KEY_SERVICE_BLOCKED") throw new Error("Google Maps server key does not allow this API. In Google Cloud Console, add the requested Maps API to the server key's allowed APIs.");
+      throw new Error("Google Maps request was denied (403). Check the server key's restrictions in Google Cloud Console.");
+    }
+    throw new Error(`Maps service is unavailable (${res.status}), please try again`);
   }
   return res.json();
 });
@@ -62,6 +73,7 @@ export const addressAt = createServerFn({ method: "POST" })
   .inputValidator((d) => latLng.parse(d))
   .handler(async ({ data }) => {
     const json = (await gmaps(`/maps/api/geocode/json?latlng=${data.lat},${data.lng}&region=ng`)) as { status: string; results?: { formatted_address: string }[] };
+    if (json.status !== "OK" && json.status !== "ZERO_RESULTS") throw new Error(`Address lookup failed (${json.status}). Your GPS pin is still available.`);
     const first = json.results?.[0]?.formatted_address;
     return { label: first ?? `${data.lat.toFixed(5)}, ${data.lng.toFixed(5)}` };
   });
@@ -87,7 +99,7 @@ export const roadRoute = createServerFn({ method: "POST" })
     if (!json.routes?.length && data.mode === "TWO_WHEELER") { json = await call("DRIVE"); modeUsed = "DRIVE"; }
     const r = json.routes?.[0];
     if (!r || !r.duration || !r.polyline?.encodedPolyline) return { found: false as const };
-    const seconds = Number(/^(\d+(?:\.\d+)?)s$/.exec(r.duration)?.[1] ?? NaN);
-    if (!Number.isFinite(seconds)) return { found: false as const };
+    const seconds = parseDurationSeconds(r.duration);
+    if (seconds === null || !decodePolyline(r.polyline.encodedPolyline).length || (r.distanceMeters != null && (!Number.isFinite(r.distanceMeters) || r.distanceMeters < 0))) return { found: false as const };
     return { found: true as const, distanceMeters: r.distanceMeters ?? 0, durationSeconds: seconds, polyline: r.polyline.encodedPolyline, modeUsed };
   });

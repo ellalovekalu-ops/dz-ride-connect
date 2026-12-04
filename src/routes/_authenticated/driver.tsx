@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { AlertCircle, CarFront, Check, Loader2, Navigation, Phone, Play, Route as RouteIcon, Wallet, X } from "lucide-react";
 import { DashboardShell, StatCard } from "@/components/dz/DashboardShell";
-import { MapPreview } from "@/components/dz/MapPreview";
+import { TripMap } from "@/components/dz/TripMap";
+import { useDriverGps } from "@/hooks/use-driver-gps";
 import { ProfileCard } from "@/components/dz/ProfileCard";
 import { ErrorNote, PageLoader, RoleGate, type Profile } from "@/components/dz/RoleGate";
 import { VehiclePhoto } from "@/components/dz/VehiclePhoto";
@@ -35,7 +36,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went
 
 function DriverDashboard({ profile }: { profile: Profile }) {
   const qc = useQueryClient();
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
 
   const assignments = useQuery({
@@ -52,6 +53,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
 
   const current = useQuery({
     queryKey: ["bookings", "driver-current", profile.id],
+    refetchInterval: 5000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookings")
@@ -66,14 +68,22 @@ function DriverDashboard({ profile }: { profile: Profile }) {
     },
   });
 
+  const previousRide = useRef<string | null>(null);
+  useEffect(() => {
+    if (!current.isSuccess) return;
+    if (previousRide.current && !current.data) setOnline(false);
+    previousRide.current = current.data?.id ?? null;
+  }, [current.data, current.isSuccess]);
+
   const vehicles = (assignments.data ?? []).map((a) => a.vehicle).filter((v): v is NonNullable<typeof v> => !!v);
   const readyVehicles = vehicles.filter((v) => v.is_active && v.verification_status === "verified");
   const verified = profile.verification_status === "verified";
   const eligible = verified && readyVehicles.length > 0;
+  const gps = useDriverGps(profile.id, online && eligible);
 
   const requests = useQuery({
     queryKey: ["bookings", "driver-requests", profile.id],
-    enabled: online && eligible,
+    enabled: online && eligible && gps.sharing,
     refetchInterval: 8000,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -126,7 +136,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
       const { error } = await supabase.rpc("complete_booking", { _booking_id: id });
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Trip completed"); refresh(); },
+    onSuccess: () => { setOnline(false); toast.success("Trip completed"); refresh(); },
     onError: (e) => toast.error(errMsg(e)),
   });
 
@@ -147,16 +157,18 @@ function DriverDashboard({ profile }: { profile: Profile }) {
       title={`Welcome back, ${firstName}`}
       subtitle={readyVehicles[0] ? `${[readyVehicles[0].make, readyVehicles[0].model].filter(Boolean).join(" ") || VEHICLE_LABEL[fromDbVehicleType(readyVehicles[0].vehicle_type)]} · ${readyVehicles[0].plate_number}` : "Driver account"}
       actions={
-        <label className={cn("flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-soft", online && eligible ? "border-success/30 bg-success/10" : "bg-card")}>
+        <label className={cn("flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-soft", gps.sharing ? "border-success/30 bg-success/10" : "bg-card")}>
           <span className="relative flex size-2.5">
-            {online && eligible && <span className="absolute inline-flex size-full animate-pulse-ring rounded-full bg-success" />}
-            <span className={cn("relative inline-flex size-2.5 rounded-full", online && eligible ? "bg-success" : "bg-muted-foreground")} />
+            {gps.sharing && <span className="absolute inline-flex size-full animate-pulse-ring rounded-full bg-success" />}
+            <span className={cn("relative inline-flex size-2.5 rounded-full", gps.sharing ? "bg-success" : "bg-muted-foreground")} />
           </span>
-          <span className="font-semibold text-navy">{online ? "Receiving requests" : "Paused"}</span>
-          <Switch checked={online} onCheckedChange={setOnline} aria-label="Receive requests" />
+          <span className="font-semibold text-navy">{gps.sharing ? "Online · GPS sharing" : gps.error ? "GPS unavailable" : online ? "Connecting GPS…" : "Offline"}</span>
+          <Switch checked={online} onCheckedChange={setOnline} disabled={!eligible} aria-label="Receive requests" />
         </label>
       }
     >
+      <p className="mb-4 text-xs text-muted-foreground">Location is shared only while this page stays open. Background tracking isn't supported in this browser.</p>
+      {gps.error && <p role="alert" className="mb-4 text-sm text-destructive">{gps.error}</p>}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard tone="orange" label="Today's earnings" value={history.isLoading ? "…" : formatNaira(completedTotal(todayTrips))} hint="Completed trips today" icon={Wallet} />
         <StatCard label="Trips today" value={history.isLoading ? "…" : `${todayTrips.length}`} icon={RouteIcon} />
@@ -183,7 +195,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
           {current.error && <ErrorNote error={current.error} onRetry={() => current.refetch()} />}
           {ride && (
             <section className="overflow-hidden rounded-3xl border-2 border-orange bg-card shadow-elevated animate-rise">
-              <MapPreview from={ride.pickup_location} to={ride.destination} animate={ride.status === "ongoing"} className="h-52 rounded-none" />
+              <TripMap trip={ride} driver={gps.point} className="h-52 rounded-none" />
               <div className="space-y-4 p-5">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-orange">{ride.status === "accepted" ? "Head to pickup" : "On trip"}</p>
@@ -192,6 +204,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
                   <p className="text-sm capitalize text-muted-foreground">{ride.distance_km ?? "—"} km · {ride.payment_method} · {ride.fare != null ? formatNaira(Number(ride.fare)) : "—"}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="soft" size="lg"><a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ride.status === "accepted" ? (ride.pickup_lat != null && ride.pickup_lng != null ? `${ride.pickup_lat},${ride.pickup_lng}` : ride.pickup_location) : (ride.destination_lat != null && ride.destination_lng != null ? `${ride.destination_lat},${ride.destination_lng}` : ride.destination))}&travelmode=driving`} target="_blank" rel="noopener noreferrer"><Navigation /> Navigate to {ride.status === "accepted" ? "pickup" : "destination"}</a></Button>
                   {ride.customer?.phone && <Button asChild variant="soft" size="lg"><a href={`tel:${ride.customer.phone}`}><Phone /> Call rider</a></Button>}
                   {ride.status === "accepted" ? (
                     <Button variant="hero" size="lg" disabled={start.isPending} onClick={() => start.mutate(ride.id)}>{start.isPending ? <Loader2 className="animate-spin" /> : <Play />} Start trip</Button>
@@ -207,17 +220,17 @@ function DriverDashboard({ profile }: { profile: Profile }) {
           <section className="rounded-3xl border bg-card p-5 shadow-soft">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-navy">Ride requests</h2>
-              <span className="rounded-full bg-orange-soft px-3 py-1 text-xs font-bold text-accent-foreground">{online && eligible ? shownRequests.length : 0} waiting</span>
+              <span className="rounded-full bg-orange-soft px-3 py-1 text-xs font-bold text-accent-foreground">{gps.sharing ? shownRequests.length : 0} waiting</span>
             </div>
             {!eligible ? (
               <div className="py-10 text-center">
                 <Navigation className="mx-auto size-10 text-muted-foreground" />
                 <p className="mt-3 font-semibold text-navy">Requests appear once you and your vehicle are verified</p>
               </div>
-            ) : !online ? (
+            ) : !online || !gps.sharing ? (
               <div className="py-10 text-center">
                 <Navigation className="mx-auto size-10 text-muted-foreground" />
-                <p className="mt-3 font-semibold text-navy">Switch on to receive requests</p>
+                <p className="mt-3 font-semibold text-navy">{online ? "A fresh GPS signal is needed to receive requests" : "Switch on to receive requests"}</p>
               </div>
             ) : requests.isLoading ? (
               <PageLoader label="Looking for requests…" />
@@ -246,7 +259,7 @@ function DriverDashboard({ profile }: { profile: Profile }) {
                     </div>
                     <div className="mt-3 flex justify-end gap-2 border-t pt-3">
                       <Button variant="outline" size="sm" onClick={() => setSkipped((s) => [...s, r.id])}><X /> Skip</Button>
-                      <Button variant="hero" size="sm" disabled={!!ride || accept.isPending} onClick={() => accept.mutate(r.id)}>
+                      <Button variant="hero" size="sm" disabled={!gps.sharing || !!ride || accept.isPending} onClick={() => accept.mutate(r.id)}>
                         {accept.isPending && accept.variables === r.id ? <Loader2 className="animate-spin" /> : <Check />} Accept
                       </Button>
                     </div>

@@ -1,0 +1,1 @@
+REVOKE ALL ON public.driver_locations FROM anon, PUBLIC;

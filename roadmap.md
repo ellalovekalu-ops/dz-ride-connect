@@ -13,13 +13,13 @@
 - [x] Report config the user must do (email sign-in settings, redirect URLs)
 
 ## Full build request (Nov 19)
-- [ ] Real live map (Google Maps; coordinates and private GPS storage approved): customer GPS, pickup pin, destination, real route, distance & time
-- [ ] Driver live location while online (stored securely, shown only to their assigned rider), stops when offline/trip ends
+- [ ] Real live map: GPS pickup, adjustable pin, destination, route, distance & time implemented; blocked on live verification at an authorised deployed origin (sandbox Maps checks unsupported)
+- [ ] Driver private foreground GPS sharing implemented; stops on offline/page hide/trip end; blocked on real-device live verification
 - [ ] Rider live tracking of assigned driver (name, photo, vehicle, plate, ETA, distance left, status)
-- [ ] Driver navigation to pickup and destination (real routing; two-wheeler for motorcycles)
+- [ ] Driver navigation to pickup/destination implemented using real Google driving navigation; motorcycle-specific routing remains unverified/unimplemented
 - [ ] Fares from real road distance; admin pricing per vehicle type (base, per km, minimum, waiting, extra charges, service fee, surge)
 - [ ] Extra booking statuses (driver arrived, payment pending/successful/failed) + trip start OTP
-- [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — needs Paystack secret key
+- [ ] Paystack payments (server-side, webhook verified, kobo, no duplicates) — secret saved; payment-storage schema approval and implementation still required
 - [ ] Commission split, configurable (proposed 30% DZ / 70% driver) — one settlement design
 - [ ] Driver earnings + MY BANK ACCOUNT (Paystack subaccount, account verification); split settles to bank — no wallet withdrawals (user choice)
 - [ ] Admin wallet, admin bank account, admin withdrawals, audit log
@@ -32,3 +32,11 @@
 - [ ] End-to-end tests of all the above
 
 - [ ] Grant first administrator access after signup (email supplied; role-table changes still need approval).
+
+## Verification and blockers
+- [x] 24 fare, vehicle, trip, polyline and GPS-privacy unit tests pass; latest app checks pass.
+- [x] Public sign-in page checked on desktop and phone; no overflow or runtime errors.
+- [x] GPS policies inspected: assigned active riders only, 45-second freshness, no signed-out access.
+- [ ] Full remaining schema (admin roles, financial records, documents, notifications, support) needs a scoped proposal and approval before implementation.
+- [ ] Production fare rates need business confirmation; current fare estimates are explicitly provisional.
+- [ ] Nine pre-existing database security warnings require a separate review; no new security warnings were introduced by GPS storage.

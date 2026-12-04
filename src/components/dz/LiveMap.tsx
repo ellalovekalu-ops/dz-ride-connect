@@ -23,6 +23,7 @@ export function LiveMap({ pickup, destination, current, driver, polyline, onPick
         center: { lat: 9.08, lng: 8.67 }, zoom: 6,
         clickableIcons: false, mapTypeControl: false, streetViewControl: false,
         fullscreenControl: true, gestureHandling: "cooperative",
+        internalUsageAttributionIds: ["gmp_lovable_agentskills_v1"],
       });
       map.current.addListener("click", (e: google.maps.MapMouseEvent) => { if (e.latLng) change.current?.(e.latLng.toJSON()); });
       setReady(true);

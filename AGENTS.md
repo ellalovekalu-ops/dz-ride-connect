@@ -35,3 +35,5 @@ use the editor.
 - Vehicle form rules and photo limits live in `src/lib/vehicles.ts`; per-trip earnings maths lives in `src/lib/trips.ts` — both tested, UI never recomputes them inline.
 - Shared dashboard chrome (desktop sidebar + mobile bottom nav) is `src/components/dz/DashboardShell.tsx`; every dashboard route wraps in it.
 - Brand colours are tokens in `src/styles.css` (`navy`, `orange`, gradients, shadows); never hardcode colours in components.
+- Geographic maps use the shared Google Maps callback loader; Places and Routes calls use authenticated server functions through the connector so credentials stay off the browser.
+- GPS sharing uses foreground browser geolocation and RLS-protected driver_locations; hide stale fixes and stop sharing on offline, page hide, or trip completion to prevent false live positions.
