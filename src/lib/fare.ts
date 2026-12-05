@@ -8,11 +8,11 @@ export interface FareRule {
   seats: number;
 }
 
-// Placeholder rates for the preview — confirm real prices with the business.
+// Per-km rates confirmed by the business; base and minimum charges remain provisional.
 export const FARE_RULES: Record<VehicleType, FareRule> = {
-  car: { base: 700, perKm: 220, minimum: 1500, avgSpeedKmh: 24, seats: 4 },
-  keke: { base: 300, perKm: 110, minimum: 500, avgSpeedKmh: 20, seats: 3 },
-  bike: { base: 250, perKm: 90, minimum: 400, avgSpeedKmh: 28, seats: 1 },
+  car: { base: 700, perKm: 700, minimum: 1500, avgSpeedKmh: 24, seats: 4 },
+  keke: { base: 300, perKm: 450, minimum: 500, avgSpeedKmh: 20, seats: 3 },
+  bike: { base: 250, perKm: 300, minimum: 400, avgSpeedKmh: 28, seats: 1 },
 };
 
 export const VEHICLE_LABEL: Record<VehicleType, string> = {

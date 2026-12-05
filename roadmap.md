@@ -38,12 +38,13 @@
 - [x] Public sign-in page checked on desktop and phone; no overflow or runtime errors.
 - [x] GPS policies inspected: assigned active riders only, 45-second freshness, no signed-out access.
 - [ ] Full remaining schema (admin roles, financial records, documents, notifications, support) needs a scoped proposal and approval before implementation.
-- [ ] Production fare rates need business confirmation; current fare estimates are explicitly provisional.
+- [ ] Starting charges and minimum fares need business confirmation; per-km rates confirmed and applied: car ₦700, keke ₦450, motorcycle ₦300. Fare estimates remain provisional until remaining charges are confirmed.
 - [ ] Nine pre-existing database security warnings require a separate review; no new security warnings were introduced by GPS storage.
 
 ## Current payment request
 - [ ] Enable real Paystack card/transfer checkout; currently intentionally disabled because checkout is unimplemented.
 - [x] Link Paystack connection and inspect mode: live (public key not required for server-initialised redirect checkout).
 - [x] Payment-record and driver payout-code storage approved and added; customer/driver reads are private and payment/account writes are trusted-server-only.
-- [ ] Actual fare rates requested; no live charging at provisional prices.
+- [x] Apply confirmed per-km fares: car ₦700, keke ₦450, motorcycle ₦300; add concrete tests for each rate.
+- [ ] Confirm starting charges and minimum fares; no live charging at provisional prices.
 - [ ] Automatic splits require existing Paystack driver subaccounts; the Paystack connector cannot create subaccounts or splits.

@@ -242,7 +242,7 @@ function BookPage() {
                 </div>
               </section>
 
-              <p className="text-xs text-muted-foreground">Fare estimates currently use provisional rates; DZ must confirm rates before live service. Motorcycle-specific routes are not enabled.</p>
+              <p className="text-xs text-muted-foreground">Per kilometre: Car {formatNaira(FARE_RULES.car.perKm)} · Keke {formatNaira(FARE_RULES.keke.perKm)} · Motorcycle {formatNaira(FARE_RULES.bike.perKm)}. Estimates still include unconfirmed starting charges and minimum fares. Motorcycle-specific routes are not enabled.</p>
               <section className="rounded-3xl border bg-card p-5 shadow-soft">
                 <h2 className="text-lg font-bold text-navy">Payment</h2>
                 <div className="mt-3 grid grid-cols-3 gap-2">
