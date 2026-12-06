@@ -116,7 +116,7 @@ function Index() {
                 <div key={t} className="rounded-xl bg-secondary px-2 py-2 text-center">
                   <img src={VEHICLE_IMAGE[t]} alt="" width={1024} height={768} className="mx-auto h-9 w-auto object-contain" />
                   <p className="mt-1 text-xs font-bold text-navy">{VEHICLE_LABEL[t]}</p>
-                  <p className="text-[0.7rem] text-muted-foreground">from {formatNaira(FARE_RULES[t].minimum)}</p>
+                  <p className="text-[0.7rem] text-muted-foreground">{formatNaira(FARE_RULES[t].perKm)}/km</p>
                 </div>
               ))}
             </div>
@@ -149,7 +149,7 @@ function Index() {
               <p className="relative mt-2 text-muted-foreground">{blurb}</p>
               <div className="relative mt-5 flex items-center justify-between border-t pt-4">
                 <span className="text-sm text-muted-foreground">
-                  {formatNaira(FARE_RULES[type].perKm)}/km · min {formatNaira(FARE_RULES[type].minimum)}
+                  {formatNaira(FARE_RULES[type].perKm)}/km
                 </span>
                 <span className="grid size-9 place-items-center rounded-full bg-orange text-orange-foreground transition-transform group-hover:translate-x-1">
                   <ArrowRight className="size-4" />

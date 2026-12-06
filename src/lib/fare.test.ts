@@ -17,21 +17,32 @@ describe("distance-based fares", () => {
     expect(calculateFare("bike", 11) - calculateFare("bike", 10)).toBe(300);
   });
 
-  it("car fare is base plus per-km rate", () => {
-    expect(calculateFare("car", 10)).toBe(7700); // provisional base 700 + 700×10
+  it("adds no starting charge for any vehicle", () => {
+    expect(calculateFare("car", 10)).toBe(7000);
+    expect(calculateFare("keke", 10)).toBe(4500);
+    expect(calculateFare("bike", 10)).toBe(3000);
   });
 
-  it("rounds to the nearest ₦50", () => {
-    expect(calculateFare("car", 10.3)).toBe(7900); // 7910 → 7900
+  it("charges for fractional kilometres without ₦50 rounding", () => {
+    expect(calculateFare("car", 10.3)).toBe(7210);
+    expect(calculateFare("keke", 1.001)).toBe(450.45);
+    expect(calculateFare("bike", 1.001)).toBe(300.3);
   });
 
-  it("applies the minimum fare on short trips", () => {
-    expect(calculateFare("bike", 0.1)).toBe(400); // 280 → provisional minimum 400
-    expect(calculateFare("car", 1)).toBe(1500); // 1400 → provisional minimum 1500
+  it("applies no minimum fare on short trips", () => {
+    expect(calculateFare("car", 0.1)).toBe(70);
+    expect(calculateFare("keke", 0.1)).toBe(45);
+    expect(calculateFare("bike", 0.1)).toBe(30);
+  });
+
+  it("charges nothing for zero distance", () => {
+    expect(calculateFare("car", 0)).toBe(0);
+    expect(calculateFare("keke", 0)).toBe(0);
+    expect(calculateFare("bike", 0)).toBe(0);
   });
 
   it("keke is cheaper than a car for the same distance", () => {
-    expect(calculateFare("keke", 8)).toBe(3900); // provisional base 300 + 450×8
+    expect(calculateFare("keke", 8)).toBe(3600);
     expect(calculateFare("keke", 8)).toBeLessThan(calculateFare("car", 8));
   });
 

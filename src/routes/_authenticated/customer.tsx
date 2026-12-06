@@ -95,7 +95,7 @@ function CustomerDashboard({ profile }: { profile: Profile }) {
           <Link key={t} to="/book" search={{ type: t }} className="group rounded-2xl border bg-card p-3 text-center shadow-soft transition-all hover:-translate-y-0.5 hover:border-orange sm:p-4">
             <img src={VEHICLE_IMAGE[t]} alt="" width={1024} height={768} className="mx-auto h-14 w-auto object-contain transition-transform group-hover:scale-105 sm:h-20" />
             <p className="mt-2 font-bold text-navy">{VEHICLE_LABEL[t]}</p>
-            <p className="text-xs text-muted-foreground">from {formatNaira(FARE_RULES[t].minimum)}</p>
+            <p className="text-xs text-muted-foreground">{formatNaira(FARE_RULES[t].perKm)}/km</p>
           </Link>
         ))}
       </div>
