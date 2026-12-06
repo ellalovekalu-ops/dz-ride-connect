@@ -8,7 +8,8 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: "Admin",
 };
 
-export function dashboardPath(role: string | null | undefined): "/customer" | "/driver" | "/owner" {
+export function dashboardPath(role: string | null | undefined): "/customer" | "/driver" | "/owner" | "/admin" {
+  if (role === "admin") return "/admin";
   if (role === "driver") return "/driver";
   if (role === "owner") return "/owner";
   return "/customer";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFare, FARE_RULES } from "./fare";
+import { calculateFare, FARE_RULES, isValidFareRate, ratesFromRows } from "./fare";
 
 describe("distance-based fares", () => {
   it("charges ₦700 per kilometre for cars", () => {
@@ -44,6 +44,28 @@ describe("distance-based fares", () => {
   it("keke is cheaper than a car for the same distance", () => {
     expect(calculateFare("keke", 8)).toBe(3600);
     expect(calculateFare("keke", 8)).toBeLessThan(calculateFare("car", 8));
+  });
+
+  it("uses saved admin rates for new estimates without changing previous fares", () => {
+    const previousFare = calculateFare("car", 10);
+    const rates = ratesFromRows([{ vehicle_type: "car", per_km: 800 }, { vehicle_type: "keke", per_km: 500 }, { vehicle_type: "bike", per_km: 350 }]);
+    expect(calculateFare("car", 10, rates)).toBe(8000);
+    expect(calculateFare("keke", 10, rates)).toBe(5000);
+    expect(calculateFare("bike", 10, rates)).toBe(3500);
+    expect(previousFare).toBe(7000);
+  });
+
+  it("rejects zero, negative, non-finite and sub-kobo rates", () => {
+    expect(isValidFareRate(0)).toBe(false);
+    expect(isValidFareRate(-1)).toBe(false);
+    expect(isValidFareRate(Infinity)).toBe(false);
+    expect(isValidFareRate(NaN)).toBe(false);
+    expect(isValidFareRate(700.001)).toBe(false);
+    expect(isValidFareRate(700.01)).toBe(true);
+  });
+
+  it("does not fall back to default rates when saved rates are missing", () => {
+    expect(() => ratesFromRows([{ vehicle_type: "car", per_km: 700 }])).toThrow("Fare rates are unavailable");
   });
 
 });

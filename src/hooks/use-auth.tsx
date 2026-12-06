@@ -37,9 +37,15 @@ export function useProfile() {
     queryKey: ["profile", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      if (!user) throw new Error("Please sign in first");
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) return null;
+      const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+      if (roleError) throw roleError;
+      const role = roles.some((r) => r.role === "admin") ? "admin" : roles.find((r) => r.role === "customer" || r.role === "driver" || r.role === "owner")?.role;
+      if (!role) throw new Error("Your account has no assigned role. Please contact support.");
+      return { ...data, role };
     },
   });
 }

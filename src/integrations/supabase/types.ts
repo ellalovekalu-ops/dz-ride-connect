@@ -200,6 +200,64 @@ export type Database = {
           },
         ]
       }
+      fare_change_history: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          new_per_km: number
+          previous_per_km: number
+          vehicle_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_per_km: number
+          previous_per_km: number
+          vehicle_type: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_per_km?: number
+          previous_per_km?: number
+          vehicle_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fare_change_history_vehicle_type_fkey"
+            columns: ["vehicle_type"]
+            isOneToOne: false
+            referencedRelation: "fare_settings"
+            referencedColumns: ["vehicle_type"]
+          },
+        ]
+      }
+      fare_settings: {
+        Row: {
+          created_at: string
+          per_km: number
+          updated_at: string
+          vehicle_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          per_km: number
+          updated_at?: string
+          vehicle_type: string
+        }
+        Update: {
+          created_at?: string
+          per_km?: number
+          updated_at?: string
+          vehicle_type?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount_kobo: number
@@ -285,6 +343,31 @@ export type Database = {
           phone?: string | null
           role?: string
           verification_status?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -437,6 +520,11 @@ export type Database = {
           full_name: string
           id: string
         }[]
+      }
+      has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
+      save_fare_rates: {
+        Args: { _bike: number; _car: number; _keke: number }
+        Returns: undefined
       }
       start_booking: {
         Args: { _booking_id: string }
