@@ -48,3 +48,9 @@
 - [x] Apply confirmed per-km fares: car ₦700, keke ₦450, motorcycle ₦300; add concrete tests for each rate.
 - [x] Confirm distance-only fares with no starting charge or minimum fare; update calculations, displays and tests.
 - [ ] Automatic splits require existing Paystack driver subaccounts; the Paystack connector cannot create subaccounts or splits.
+
+## Admin dashboard and fare controls
+- [ ] Approve secure administrator role storage, shared per-km fare settings and fare-change history; no starting charge or minimum fare.
+- [ ] Build administrator dashboard and navigation with securely checked access.
+- [ ] Allow administrators to save car, keke and motorcycle per-km rates; apply saved rates to new bookings and all price displays without changing existing bookings.
+- [ ] Verify administrator save/readback and non-administrator denial with real accounts.
