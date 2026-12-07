@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, useProfile } from "@/hooks/use-auth";
 import { toDbVehicleType } from "@/lib/trips";
+import { fareRatesQuery } from "@/lib/fare-rates";
 
 type BookSearch = { state?: NigeriaState | undefined; from?: string | undefined; to?: string | undefined; type?: VehicleType | undefined };
 
@@ -75,6 +76,8 @@ function BookPage() {
   const qc = useQueryClient();
   const { user, ready: authReady } = useAuth();
   const profile = useProfile();
+  const rates = useQuery(fareRatesQuery);
+  const perKm = rates.data ?? { car: FARE_RULES.car.perKm, keke: FARE_RULES.keke.perKm, bike: FARE_RULES.bike.perKm };
 
   const [pickup, setPickup] = useState<MapPlace | null>(null);
   const [destination, setDestination] = useState<MapPlace | null>(null);
@@ -95,8 +98,8 @@ function BookPage() {
   const road = route.data?.found ? route.data : null;
   const distance = road ? road.distanceMeters / 1000 : 0;
   const minutes = road ? Math.ceil(road.durationSeconds / 60) : 0;
-  const ready = !!road && distance > 0 && !route.isFetching;
-  const fare = calculateFare(type, distance);
+  const ready = !!road && distance > 0 && !route.isFetching && !!rates.data;
+  const fare = calculateFare(type, distance, rates.data);
   const movePickup = useCallback((p: LatLng) => {
     const label = `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
     setPickup({ ...p, label }); setFrom(label);
@@ -234,7 +237,7 @@ function BookPage() {
                           </p>
                         </div>
                         <p className="font-display text-lg font-bold text-navy">
-                          {ready ? formatNaira(calculateFare(t, distance)) : "—"}
+                          {ready ? formatNaira(calculateFare(t, distance, rates.data)) : "—"}
                         </p>
                       </Button>
                     );
@@ -242,7 +245,8 @@ function BookPage() {
                 </div>
               </section>
 
-              <p className="text-xs text-muted-foreground">Per kilometre: Car {formatNaira(FARE_RULES.car.perKm)} · Keke {formatNaira(FARE_RULES.keke.perKm)} · Motorcycle {formatNaira(FARE_RULES.bike.perKm)}. No starting charge or minimum fare. Motorcycle-specific routes are not enabled.</p>
+              <p className="text-xs text-muted-foreground">Per kilometre: Car {formatNaira(perKm.car)} · Keke {formatNaira(perKm.keke)} · Motorcycle {formatNaira(perKm.bike)}. No starting charge or minimum fare. Motorcycle-specific routes are not enabled.</p>
+              {rates.error && <p role="alert" className="text-sm text-destructive">Couldn't load current fares. Please refresh.</p>}
               <section className="rounded-3xl border bg-card p-5 shadow-soft">
                 <h2 className="text-lg font-bold text-navy">Payment</h2>
                 <div className="mt-3 grid grid-cols-3 gap-2">

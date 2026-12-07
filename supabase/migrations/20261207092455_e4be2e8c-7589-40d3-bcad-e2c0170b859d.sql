@@ -1,0 +1,17 @@
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+ALTER FUNCTION public.accept_booking(uuid) SET SCHEMA private;
+ALTER FUNCTION public.start_booking(uuid) SET SCHEMA private;
+ALTER FUNCTION public.complete_booking(uuid) SET SCHEMA private;
+ALTER FUNCTION public.cancel_booking(uuid) SET SCHEMA private;
+ALTER FUNCTION public.find_driver_by_phone(text) SET SCHEMA private;
+GRANT USAGE ON SCHEMA private TO authenticated;
+REVOKE ALL ON FUNCTION private.accept_booking(uuid), private.start_booking(uuid), private.complete_booking(uuid), private.cancel_booking(uuid), private.find_driver_by_phone(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.accept_booking(uuid), private.start_booking(uuid), private.complete_booking(uuid), private.cancel_booking(uuid), private.find_driver_by_phone(text) TO authenticated, service_role;
+CREATE FUNCTION public.accept_booking(_booking_id uuid) RETURNS public.bookings LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.accept_booking(_booking_id) $$;
+CREATE FUNCTION public.start_booking(_booking_id uuid) RETURNS public.bookings LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.start_booking(_booking_id) $$;
+CREATE FUNCTION public.complete_booking(_booking_id uuid) RETURNS public.bookings LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.complete_booking(_booking_id) $$;
+CREATE FUNCTION public.cancel_booking(_booking_id uuid) RETURNS public.bookings LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.cancel_booking(_booking_id) $$;
+CREATE FUNCTION public.find_driver_by_phone(_phone text) RETURNS TABLE(id uuid, full_name text) LANGUAGE sql SECURITY INVOKER SET search_path='' AS $$ SELECT * FROM private.find_driver_by_phone(_phone) $$;
+REVOKE ALL ON FUNCTION public.accept_booking(uuid), public.start_booking(uuid), public.complete_booking(uuid), public.cancel_booking(uuid), public.find_driver_by_phone(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.accept_booking(uuid), public.start_booking(uuid), public.complete_booking(uuid), public.cancel_booking(uuid), public.find_driver_by_phone(text) TO authenticated, service_role;

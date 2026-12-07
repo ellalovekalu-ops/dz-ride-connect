@@ -7,14 +7,14 @@ import { useProfile, useSignOut } from "@/hooks/use-auth";
 import { ROLE_LABEL, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
-type NavItem = { to: "/" | "/book" | "/customer" | "/driver" | "/owner"; label: string; long: string; icon: ComponentType<{ className?: string }> };
+type NavItem = { to: "/" | "/book" | "/customer" | "/driver" | "/owner" | "/admin"; label: string; long: string; icon: ComponentType<{ className?: string }> };
 
 const HOME: NavItem = { to: "/", label: "Home", long: "Home", icon: Home };
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   customer: [HOME, { to: "/book", label: "Book", long: "Book a ride", icon: MapPin }, { to: "/customer", label: "My rides", long: "Rider dashboard", icon: UserRound }],
   driver: [HOME, { to: "/driver", label: "Driver", long: "Driver dashboard", icon: Steering }],
   owner: [HOME, { to: "/owner", label: "Fleet", long: "Owner dashboard", icon: Building2 }],
-  admin: [HOME],
+  admin: [HOME, { to: "/admin", label: "Admin", long: "Admin dashboard", icon: Building2 }],
 };
 
 export function DashboardShell({
